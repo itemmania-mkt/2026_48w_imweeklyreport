@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026년 48주차 아이템매니아 마케팅 코어 인덱스</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg:#FAFBFC; --surface:#FFFFFF;
+    --navy:#0C1B2A; --navy-light:#1E3A5F;
+    --blue:#0056B3; --blue-light:#E8F0FB;
+    --red:#E74C3C; --red-light:#FDECEA;
+    --green:#27AE60; --green-light:#E8F8F0;
+    --gray:#6C757D; --gray-light:#F0F2F5;
+    --border:#E2E8F0;
+    --shadow:0 2px 12px rgba(12,27,42,.08);
+    --shadow-hover:0 8px 28px rgba(12,27,42,.14);
+    --radius:14px; --radius-sm:8px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--navy);min-height:100vh;padding-bottom:80px;}
+  .header{background:linear-gradient(135deg,#0C1B2A 0%,#1E3A5F 55%,#0056B3 100%);color:#fff;padding:44px 24px 40px;text-align:center;position:relative;overflow:hidden;}
+  .header::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");}
+  .header-badge{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:11.5px;font-weight:700;padding:4px 16px;border-radius:20px;margin-bottom:14px;letter-spacing:1.2px;text-transform:uppercase;}
+  .header h1{font-size:clamp(18px,4.5vw,28px);font-weight:800;letter-spacing:-.5px;line-height:1.3;margin-bottom:10px;}
+  .header-period{font-size:13.5px;color:rgba(255,255,255,.75);}
+  .container{max-width:1280px;margin:0 auto;padding:0 18px;}
+  .section{margin:32px 0;}
+  .section-title{font-size:15px;font-weight:700;color:var(--navy-light);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+  .section-title::before{content:'';display:inline-block;width:4px;height:18px;background:var(--blue);border-radius:2px;}
+  .summary-grid{display:grid;gap:10px;grid-template-columns:1fr;}
+  @media(min-width:768px){.summary-grid{grid-template-columns:repeat(3,1fr);}}
+  .summary-card{background:var(--surface);border-radius:var(--radius-sm);padding:22px 18px;box-shadow:var(--shadow);border-top:3px solid var(--blue);display:flex;flex-direction:column;gap:10px;}
+  .summary-card:nth-child(2){border-top-color:#9B59B6;}
+  .summary-card:nth-child(3){border-top-color:var(--green);}
+  .summary-icon{font-size:28px;}
+  .summary-text{font-size:13.5px;color:var(--navy);line-height:1.75;font-weight:500;}
+  .alert-grid{display:grid;gap:10px;grid-template-columns:1fr;}
+  @media(min-width:600px){.alert-grid{grid-template-columns:1fr 1fr;}}
+  @media(min-width:900px){.alert-grid{grid-template-columns:repeat(4,1fr);}}
+  .alert-card{border-radius:var(--radius-sm);padding:16px;display:flex;align-items:flex-start;gap:12px;}
+  .alert-card.down{background:var(--blue-light);border-left:3px solid var(--blue);}
+  .alert-card.up{background:var(--red-light);border-left:3px solid var(--red);}
+  .alert-card.flat{background:var(--gray-light);border-left:3px solid var(--gray);}
+  .alert-icon{font-size:24px;flex-shrink:0;}
+  .alert-label{font-size:11px;color:var(--gray);font-weight:600;margin-bottom:3px;}
+  .alert-val{font-size:17px;font-weight:800;}
+  .alert-card.down .alert-val{color:var(--blue);}
+  .alert-card.up .alert-val{color:var(--red);}
+  .alert-card.flat .alert-val{color:var(--gray);}
+  .alert-desc{font-size:11.5px;color:var(--gray);margin-top:3px;line-height:1.45;}
+  .kpi-grid{display:grid;gap:12px;grid-template-columns:repeat(2,1fr);}
+  @media(min-width:480px){.kpi-grid{grid-template-columns:repeat(3,1fr);}}
+  @media(min-width:768px){.kpi-grid{grid-template-columns:repeat(4,1fr);}}
+  @media(min-width:1024px){.kpi-grid{grid-template-columns:repeat(5,1fr);}}
+  @media(min-width:1200px){.kpi-grid{grid-template-columns:repeat(6,1fr);}}
+  .kpi-card{background:var(--surface);border-radius:var(--radius);padding:20px 16px 16px;box-shadow:var(--shadow);border-top:3px solid var(--border);transition:transform .2s,box-shadow .2s;}
+  .kpi-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover);}
+  .kpi-card.up{border-top-color:var(--red);}
+  .kpi-card.down{border-top-color:var(--blue);}
+  .kpi-card.flat{border-top-color:var(--gray);}
+  .kpi-label{font-size:11px;font-weight:700;color:var(--gray);margin-bottom:7px;text-transform:uppercase;letter-spacing:.3px;}
+  .kpi-value{font-size:clamp(15px,2.8vw,21px);font-weight:800;color:var(--navy);line-height:1.1;margin-bottom:8px;word-break:break-all;}
+  .kpi-sub{font-size:10.5px;color:var(--gray);margin-bottom:7px;}
+  .kpi-wow{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;}
+  .kpi-wow.up{background:var(--red-light);color:var(--red);}
+  .kpi-wow.down{background:var(--blue-light);color:var(--blue);}
+  .kpi-wow.flat{background:var(--gray-light);color:var(--gray);}
+  .charts-grid{display:grid;gap:16px;grid-template-columns:1fr;}
+  @media(min-width:768px){.charts-grid{grid-template-columns:1fr 1fr;}}
+  @media(min-width:1200px){.charts-grid.three{grid-template-columns:1fr 1fr 1fr;}}
+  .chart-card{background:var(--surface);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);}
+  .chart-card.full{grid-column:1/-1;}
+  .chart-title{font-size:13.5px;font-weight:700;color:var(--navy);margin-bottom:16px;display:flex;align-items:center;gap:7px;}
+  .chart-title .dot{width:8px;height:8px;border-radius:50%;background:var(--blue);display:inline-block;}
+  .chart-wrap{position:relative;}
+  .ga4-grid{display:grid;gap:12px;grid-template-columns:repeat(2,1fr);}
+  @media(min-width:480px){.ga4-grid{grid-template-columns:repeat(4,1fr);}}
+  .ga4-card{background:linear-gradient(135deg,#0056B3,#1E3A5F);border-radius:var(--radius-sm);padding:18px 15px;color:#fff;box-shadow:var(--shadow);transition:transform .2s;}
+  .ga4-card:hover{transform:translateY(-2px);}
+  .ga4-label{font-size:11px;color:rgba(255,255,255,.72);margin-bottom:5px;font-weight:600;}
+  .ga4-value{font-size:clamp(14px,2.5vw,20px);font-weight:800;margin-bottom:7px;}
+  .ga4-wow{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:12px;display:inline-block;}
+  .ga4-wow.up{background:rgba(231,76,60,.3);color:#FF8A80;}
+  .ga4-wow.down{background:rgba(0,86,179,.3);color:#82B1FF;}
+  .ga4-wow.flat{background:rgba(255,255,255,.15);color:rgba(255,255,255,.8);}
+  .search-list{display:flex;flex-direction:column;gap:12px;}
+  .search-item{background:var(--surface);border-radius:var(--radius-sm);padding:15px 16px;box-shadow:var(--shadow);}
+  .search-rank-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+  .medal{font-size:22px;flex-shrink:0;}
+  .search-name{font-size:14px;font-weight:700;color:var(--navy);}
+  .search-pct{font-size:13.5px;font-weight:700;color:var(--blue);margin-left:auto;}
+  .search-bar-bg{height:8px;background:var(--gray-light);border-radius:4px;overflow:hidden;}
+  .search-bar-fill{height:100%;border-radius:4px;}
+  .search-count{font-size:11.5px;color:var(--gray);margin-top:5px;}
+  .funnel-wrap{display:flex;flex-direction:column;align-items:stretch;}
+  .funnel-step{border-radius:var(--radius-sm);padding:15px 18px;margin:0 auto;text-align:center;box-shadow:var(--shadow);transition:transform .2s;}
+  .funnel-step:hover{transform:scale(1.02);}
+  .funnel-step.s1{width:100%;background:linear-gradient(135deg,#1E3A5F,#0056B3);color:#fff;}
+  .funnel-step.s2{width:88%;background:linear-gradient(135deg,#0056B3,#2980B9);color:#fff;margin-top:4px;}
+  .funnel-step.s3{width:76%;background:linear-gradient(135deg,#2980B9,#27AE60);color:#fff;margin-top:4px;}
+  .funnel-label{font-size:12px;font-weight:600;opacity:.85;margin-bottom:4px;}
+  .funnel-val{font-size:21px;font-weight:800;}
+  .funnel-rate{font-size:11px;opacity:.8;margin-top:2px;}
+  .funnel-arrow{text-align:center;color:var(--gray);font-size:18px;line-height:1.5;}
+  .conv-list{display:flex;flex-direction:column;gap:10px;}
+  .conv-item{background:var(--surface);border-radius:var(--radius-sm);padding:14px 16px;box-shadow:var(--shadow);}
+  .conv-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+  .conv-rank{width:24px;height:24px;border-radius:50%;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .conv-name{font-size:13.5px;font-weight:700;}
+  .conv-metric-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;}
+  .conv-metric-label{font-size:10.5px;color:var(--gray);margin-bottom:2px;}
+  .conv-metric-val{font-size:13.5px;font-weight:700;color:var(--navy);}
+  .conv-metric-val.hl{color:var(--red);}
+  .traffic-list{display:flex;flex-direction:column;gap:9px;}
+  .traffic-item{background:var(--surface);border-radius:var(--radius-sm);padding:13px 15px;box-shadow:var(--shadow);display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;}
+  .traffic-source{font-size:12.5px;font-weight:600;color:var(--navy);}
+  .traffic-sessions{font-size:11.5px;color:var(--gray);text-align:right;}
+  .traffic-purchases{font-size:13px;font-weight:700;color:var(--blue);text-align:right;}
+  .traffic-bar-row{grid-column:1/-1;}
+  .traffic-bar-bg{height:6px;background:var(--gray-light);border-radius:3px;overflow:hidden;}
+  .traffic-bar-fill{height:100%;border-radius:3px;background:var(--blue);}
+  .game-reg-grid{display:grid;gap:10px;grid-template-columns:1fr;}
+  @media(min-width:600px){.game-reg-grid{grid-template-columns:repeat(3,1fr);}}
+  .game-reg-card{background:var(--surface);border-radius:var(--radius-sm);padding:16px;box-shadow:var(--shadow);text-align:center;border-top:3px solid var(--blue);}
+  .game-reg-card:nth-child(2){border-top-color:#9B59B6;}
+  .game-reg-card:nth-child(3){border-top-color:var(--green);}
+  .game-reg-name{font-size:13px;font-weight:700;margin-bottom:8px;}
+  .game-reg-count{font-size:22px;font-weight:800;color:var(--blue);margin-bottom:4px;}
+  .game-reg-amount{font-size:12px;color:var(--gray);}
+  .task-cols{display:grid;gap:14px;grid-template-columns:1fr;}
+  @media(min-width:768px){.task-cols{grid-template-columns:1fr 1fr;}}
+  .task-box{background:var(--surface);border-radius:var(--radius-sm);padding:20px;box-shadow:var(--shadow);}
+  .task-box-title{font-size:13.5px;font-weight:700;color:var(--navy-light);margin-bottom:14px;display:flex;align-items:center;gap:7px;}
+  .task-group{margin-bottom:10px;}
+  .task-group-title{font-size:12px;font-weight:700;color:var(--blue);margin-bottom:5px;}
+  .task-item{font-size:12px;color:var(--gray);padding:4px 0 4px 10px;border-left:2px solid var(--border);margin-bottom:2px;line-height:1.6;}
+  .task-sub{font-size:11.5px;color:var(--gray);padding:2px 0 2px 20px;margin-bottom:2px;line-height:1.5;margin-left:8px;}
+  .footer{text-align:center;padding:26px;font-size:12px;color:var(--gray);background:var(--surface);border-top:1px solid var(--border);margin-top:40px;}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-badge">📊 Weekly Marketing Report</div>
+  <h1>2026년 48주차<br>아이템매니아 마케팅 코어 인덱스</h1>
+  <p class="header-period">📅 2026.11.23 ~ 2026.11.29</p>
+</div>
+<div class="container">
+  <div class="section">
+    <div class="section-title">핵심 요약 · Summary</div>
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="summary-icon">💹</div>
+        <div class="summary-text">1. 전체 지표 및 시장 흐름<br>조회수·총사용자수·로그인수·가입자수가 증가하고 GSC CTR도 상승하며 사이트 유입 규모와 자연 검색 클릭 효율이 개선되었습니다.<br>다만 체류시간은 소폭 감소하며 방문 이후 평균 탐색 시간이 다소 약화된 흐름을 보였습니다.<br><br>거래시장은 거래건수·거래금액·평균 거래단가 및 거래 참여자 수가 동반 감소하며 위축세를 보였습니다. <br>특히 거래건수 대비 거래금액 감소폭이 커 거래 규모 축소가 두드러졌으며, 판매자보다 구매자 감소폭이 크게 나타나 사이트 유입 확대에도 불구하고 실질적인 구매 수요는 상대적으로 약화된 것으로 판단됩니다.</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-icon">📈</div>
+        <div class="summary-text">2. 게임별 거래 동향<br>리니지클래식·디아블로2:레저렉션 등 주요 게임의 거래금액 감소로 전체 거래 규모가 축소되었으며, 일부 게임의 업데이트 대기 및 구매 관망세가 거래 위축 요인으로 작용한 것으로 판단됩니다.<br>반면 리니지M·메이플스토리월드 등은 월드 이전과 신규 콘텐츠 및 이벤트 수요로 거래가 확대되었습니다.<br><br>상승 및 거래 활성화 게임<br> - 리니지M : 11/25~28 캐릭터·혈맹 월드 이전 및 11/27 블랙 프라이데이 패키지 출시로 다이아 확보 수요가 증가하며 거래건수와 거래금액이 확대된 것으로 판단됨.<br> - 메이플스토리월드 : 11/27 메이플랜드 신규 지역 네오도쿄 추가 및 메이플어스 콘텐츠 업데이트에 따른 캐릭터 성장·장비 확보 수요가 게임머니 거래금액 증가에 영향을 미친 것으로 분석됨.<br><br>하락 및 조정 게임<br>- 리니지클래식 : 12/2 시즌2 ‘트리아’ 및 신규 클래스 ‘도적’ 업데이트를 앞둔 구매 관망세와 주요 전투 스킬북 드롭률 상향 예고에 따른 시세 하락 우려가 고가 아이템 거래 감소에 영향을 미친 것으로 판단됨.<br>- 디아블로2:레저렉션 : 11/20 래더 16시즌 기념 ‘공포의 유산’ 이벤트 종료와 이벤트 기간 중 애니참 및 주요 아이템 공급 확대에 따른 희소성 완화 영향으로 거래가 감소한 것으로 추정됨.<br>- 아이온2 : 11/25 ‘마이너스 키나’ 회수 정책 도입 및 해당 계정의 거래소 이용 제한과 12/2 ‘루드라 챌린지’ 업데이트를 앞둔 구매 관망세가 키나·아이템 거래 위축에 영향을 미쳤을 가능성이 있음.</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-icon">🚀</div>
+        <div class="summary-text">3. SEO 및 자연 검색 성과<br>GSC 기준 전주 동일 평일 대비 클릭수·노출수·CTR이 모두 소폭 증가하며 자연 검색 유입과 클릭 효율이 개선되었습니다. <br>특히 대표 브랜드 키워드인 ‘아이템매니아’는 CTR 92.23%, 평균 검색 순위 1위를 기록하며 안정적인 브랜드 검색 경쟁력을 유지하고 있습니다.<br><br>반면 일부 게임머니 거래 목록 페이지는 높은 노출 대비 낮은 CTR을 기록하며 비브랜드 검색 유입 확대를 위한 주요 개선 대상으로 확인됩니다.<br>게임별 검색 의도를 반영한 메타 타이틀·디스크립션 최적화와 유입 패턴을 고려한 지속적인 검색 클릭 효율 개선이 필요할 것으로 보입니다.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📌 주요 변동 지표</div>
+    <div class="alert-grid">
+      <div class="alert-card up">
+        <div class="alert-icon">👥</div>
+        <div>
+          <div class="alert-label">총사용자 (UV)</div>
+          <div class="alert-val">▲ 5.68%</div>
+          <div class="alert-desc">789,194 → 834,016<br>총사용자 변동</div>
+        </div>
+      </div>
+      <div class="alert-card up">
+        <div class="alert-icon">📝</div>
+        <div>
+          <div class="alert-label">가입자수</div>
+          <div class="alert-val">▲ 1.65%</div>
+          <div class="alert-desc">2,183 → 2,219<br>변동</div>
+        </div>
+      </div>
+      <div class="alert-card down">
+        <div class="alert-icon">💰</div>
+        <div>
+          <div class="alert-label">거래금액</div>
+          <div class="alert-val">▼ 11.27%</div>
+          <div class="alert-desc">128.7억 → 114.2억원<br>금액 변동 확인</div>
+        </div>
+      </div>
+      <div class="alert-card down">
+        <div class="alert-icon">🛒</div>
+        <div>
+          <div class="alert-label">거래건수</div>
+          <div class="alert-val">▼ 8.54%</div>
+          <div class="alert-desc">97,957 → 89,587<br>변동</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">핵심 KPI (26년 48주 vs 26년 47주)</div>
+    <div class="kpi-grid">
+      <div class="kpi-card up">
+        <div class="kpi-label">조회수 (PV)</div>
+        <div class="kpi-value">28,344,885</div>
+        <div class="kpi-sub">전주: 28,020,445</div>
+        <span class="kpi-wow up">▲ 1.16%</span>
+      </div>
+      <div class="kpi-card up">
+        <div class="kpi-label">총사용자 (UV)</div>
+        <div class="kpi-value">834,016</div>
+        <div class="kpi-sub">전주: 789,194</div>
+        <span class="kpi-wow up">▲ 5.68%</span>
+      </div>
+      <div class="kpi-card down">
+        <div class="kpi-label">체류시간 (DT)</div>
+        <div class="kpi-value">12분 3초</div>
+        <div class="kpi-sub">전주: 12분 29초</div>
+        <span class="kpi-wow down">▼ 3.47%</span>
+      </div>
+      <div class="kpi-card up">
+        <div class="kpi-label">로그인수</div>
+        <div class="kpi-value">138,229</div>
+        <div class="kpi-sub">전주: 137,293</div>
+        <span class="kpi-wow up">▲ 0.68%</span>
+      </div>
+      <div class="kpi-card up">
+        <div class="kpi-label">가입자수</div>
+        <div class="kpi-value">2,219</div>
+        <div class="kpi-sub">전주: 2,183</div>
+        <span class="kpi-wow up">▲ 1.65%</span>
+      </div>
+      <div class="kpi-card up">
+        <div class="kpi-label">GSC CTR</div>
+        <div class="kpi-value">35.62%</div>
+        <div class="kpi-sub">전주: 35.25%</div>
+        <span class="kpi-wow up">▲ 1.06%</span>
+      </div>
+      <div class="kpi-card down">
+        <div class="kpi-label">거래건수</div>
+        <div class="kpi-value">89,587</div>
+        <div class="kpi-sub">전주: 97,957</div>
+        <span class="kpi-wow down">▼ 8.54%</span>
+      </div>
+      <div class="kpi-card down">
+        <div class="kpi-label">거래금액</div>
+        <div class="kpi-value">114.2억</div>
+        <div class="kpi-sub">전주: 128.7억</div>
+        <span class="kpi-wow down">▼ 11.27%</span>
+      </div>
+      <div class="kpi-card down">
+        <div class="kpi-label">평단가</div>
+        <div class="kpi-value">127,461원</div>
+        <div class="kpi-sub">전주: 131,383원</div>
+        <span class="kpi-wow down">▼ 2.99%</span>
+      </div>
+      <div class="kpi-card down">
+        <div class="kpi-label">거래자(UV)</div>
+        <div class="kpi-value">56,233</div>
+        <div class="kpi-sub">전주: 57,897</div>
+        <span class="kpi-wow down">▼ 2.87%</span>
+      </div>
+      <div class="kpi-card down">
+        <div class="kpi-label">판매자</div>
+        <div class="kpi-value">30,010</div>
+        <div class="kpi-sub">전주: 30,075</div>
+        <span class="kpi-wow down">▼ 0.22%</span>
+      </div>
+      <div class="kpi-card down">
+        <div class="kpi-label">구매자</div>
+        <div class="kpi-value">29,410</div>
+        <div class="kpi-sub">전주: 31,385</div>
+        <span class="kpi-wow down">▼ 6.29%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">거래 트렌드 (12주)</div>
+    <div class="charts-grid">
+      <div class="chart-card full">
+        <div class="chart-title"><span class="dot"></span>카테고리별 거래금액 추이 (단위: 억원)</div>
+        <div class="chart-wrap" style="height:290px"><canvas id="trendChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title"><span class="dot"></span>GSC 클릭수 &amp; 노출수 추이</div>
+        <div class="chart-wrap" style="height:230px"><canvas id="gscChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title"><span class="dot"></span>GSC CTR 추이 (%)</div>
+        <div class="chart-wrap" style="height:230px"><canvas id="ctrChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">GA4 리포트 (26년 48주 WoW)</div>
+    <div class="ga4-grid">
+      <div class="ga4-card">
+        <div class="ga4-label">총사용자</div>
+        <div class="ga4-value">834,016</div>
+        <span class="ga4-wow up">▲ 5.68%</span>
+      </div>
+      <div class="ga4-card">
+        <div class="ga4-label">활성화사용자</div>
+        <div class="ga4-value">463,289</div>
+        <span class="ga4-wow up">▲ 3.89%</span>
+      </div>
+      <div class="ga4-card">
+        <div class="ga4-label">세션수</div>
+        <div class="ga4-value">1,627,809</div>
+        <span class="ga4-wow up">▲ 4.35%</span>
+      </div>
+      <div class="ga4-card">
+        <div class="ga4-label">조회수</div>
+        <div class="ga4-value">28,344,885</div>
+        <span class="ga4-wow up">▲ 1.16%</span>
+      </div>
+      <div class="ga4-card">
+        <div class="ga4-label">스크롤 진행율</div>
+        <div class="ga4-value">57.59%</div>
+        <span class="ga4-wow up">▲ 1.05%</span>
+      </div>
+      <div class="ga4-card">
+        <div class="ga4-label">게임 검색수</div>
+        <div class="ga4-value">6,093,557</div>
+        <span class="ga4-wow up">▲ 5.34%</span>
+      </div>
+      <div class="ga4-card">
+        <div class="ga4-label">판매등록수</div>
+        <div class="ga4-value">121,780</div>
+        <span class="ga4-wow down">▼ 2.26%</span>
+      </div>
+      <div class="ga4-card">
+        <div class="ga4-label">구매등록수</div>
+        <div class="ga4-value">8,103</div>
+        <span class="ga4-wow up">▲ 18.21%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="charts-grid three">
+      <div class="chart-card">
+        <div class="chart-title"><span class="dot"></span>연령 분포 (활성화사용자)</div>
+        <div class="chart-wrap" style="height:230px"><canvas id="ageChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title"><span class="dot"></span>게임 검색 Top 3</div>
+        <div class="search-list">
+          <div class="search-item">
+            <div class="search-rank-row">
+              <span class="medal">🥇</span>
+              <span class="search-name">아이온2</span>
+              <span class="search-pct">14.20%</span>
+            </div>
+            <div class="search-bar-bg">
+              <div class="search-bar-fill" style="width:100.0%;background:linear-gradient(90deg,#FFD700,#FFA500)"></div>
+            </div>
+            <div class="search-count">865,087건</div>
+          </div>
+          <div class="search-item">
+            <div class="search-rank-row">
+              <span class="medal">🥈</span>
+              <span class="search-name">메이플스토리월드</span>
+              <span class="search-pct">10.02%</span>
+            </div>
+            <div class="search-bar-bg">
+              <div class="search-bar-fill" style="width:70.6%;background:linear-gradient(90deg,#C0C0C0,#A0A0A0)"></div>
+            </div>
+            <div class="search-count">610,537건</div>
+          </div>
+          <div class="search-item">
+            <div class="search-rank-row">
+              <span class="medal">🥉</span>
+              <span class="search-name">리니지클래식</span>
+              <span class="search-pct">8.85%</span>
+            </div>
+            <div class="search-bar-bg">
+              <div class="search-bar-fill" style="width:62.4%;background:linear-gradient(90deg,#CD7F32,#B87333)"></div>
+            </div>
+            <div class="search-count">539,431건</div>
+          </div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title"><span class="dot"></span>전체 구매 퍼널</div>
+        <div class="funnel-wrap">
+          <div class="funnel-step s1"><div class="funnel-label">👁 조회된 상품</div><div class="funnel-val">1,130,588</div><div class="funnel-rate">100%</div></div>
+          <div class="funnel-arrow">▼</div>
+          <div class="funnel-step s2"><div class="funnel-label">💳 결제된 상품</div><div class="funnel-val">82,627</div><div class="funnel-rate">전환율 7.31%</div></div>
+          <div class="funnel-arrow">▼</div>
+          <div class="funnel-step s3"><div class="funnel-label">✅ 구매된 상품</div><div class="funnel-val">82,746</div><div class="funnel-rate">전환율 7.32%</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">구매 전환 Top 3</div>
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title"><span class="dot"></span>조회 → 결제 → 구매</div>
+        <div class="chart-wrap" style="height:230px"><canvas id="convChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title"><span class="dot"></span>전환율 상세</div>
+        <div class="conv-list">
+          <div class="conv-item">
+            <div class="conv-header">
+              <div class="conv-rank" style="background:var(--blue)">1</div>
+              <div class="conv-name">메이플스토리</div>
+            </div>
+            <div class="conv-metric-row">
+              <div><div class="conv-metric-label">조회</div><div class="conv-metric-val">34,259</div></div>
+              <div><div class="conv-metric-label">결제 (17.34%)</div><div class="conv-metric-val">5,941</div></div>
+              <div><div class="conv-metric-label">구매전환</div><div class="conv-metric-val hl">18.99%</div></div>
+            </div>
+          </div>
+          <div class="conv-item">
+            <div class="conv-header">
+              <div class="conv-rank" style="background:#9B59B6">2</div>
+              <div class="conv-name">로스트아크</div>
+            </div>
+            <div class="conv-metric-row">
+              <div><div class="conv-metric-label">조회</div><div class="conv-metric-val">16,746</div></div>
+              <div><div class="conv-metric-label">결제 (16.36%)</div><div class="conv-metric-val">2,739</div></div>
+              <div><div class="conv-metric-label">구매전환</div><div class="conv-metric-val hl">18.17%</div></div>
+            </div>
+          </div>
+          <div class="conv-item">
+            <div class="conv-header">
+              <div class="conv-rank" style="background:var(--green)">3</div>
+              <div class="conv-name">도깨비의세계</div>
+            </div>
+            <div class="conv-metric-row">
+              <div><div class="conv-metric-label">조회</div><div class="conv-metric-val">49,826</div></div>
+              <div><div class="conv-metric-label">결제 (15.90%)</div><div class="conv-metric-val">7,923</div></div>
+              <div><div class="conv-metric-label">구매전환</div><div class="conv-metric-val hl">15.37%</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">유입 채널 Top 5</div>
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="traffic-list">
+          <div class="traffic-item">
+            <div class="traffic-source">(direct) / (none)</div>
+            <div class="traffic-sessions">1,010,233 세션</div>
+            <div class="traffic-purchases">53,979 구매</div>
+            <div class="traffic-bar-row">
+              <div class="traffic-bar-bg"><div class="traffic-bar-fill" style="width:100.0%"></div></div>
+            </div>
+          </div>
+          <div class="traffic-item">
+            <div class="traffic-source">google / organic</div>
+            <div class="traffic-sessions">137,143 세션</div>
+            <div class="traffic-purchases">12,186 구매</div>
+            <div class="traffic-bar-row">
+              <div class="traffic-bar-bg"><div class="traffic-bar-fill" style="width:13.6%"></div></div>
+            </div>
+          </div>
+          <div class="traffic-item">
+            <div class="traffic-source">m.search.naver.com / referral</div>
+            <div class="traffic-sessions">83,452 세션</div>
+            <div class="traffic-purchases">3,159 구매</div>
+            <div class="traffic-bar-row">
+              <div class="traffic-bar-bg"><div class="traffic-bar-fill" style="width:8.3%"></div></div>
+            </div>
+          </div>
+          <div class="traffic-item">
+            <div class="traffic-source">naver / organic</div>
+            <div class="traffic-sessions">75,119 세션</div>
+            <div class="traffic-purchases">9,254 구매</div>
+            <div class="traffic-bar-row">
+              <div class="traffic-bar-bg"><div class="traffic-bar-fill" style="width:7.4%"></div></div>
+            </div>
+          </div>
+          <div class="traffic-item">
+            <div class="traffic-source">goclean / da</div>
+            <div class="traffic-sessions">73,306 세션</div>
+            <div class="traffic-purchases">28 구매</div>
+            <div class="traffic-bar-row">
+              <div class="traffic-bar-bg"><div class="traffic-bar-fill" style="width:7.3%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title"><span class="dot"></span>종류별 등록 구성</div>
+        <div class="chart-wrap" style="height:260px"><canvas id="regTypeChart"></canvas></div>
+        <div style="margin-top:12px;font-size:12px;line-height:1.8;color:var(--gray)">
+🎮 게임머니+큐나: <strong>74,871건</strong> | 77.1억원<br>
+🎮 아이템: <strong>39,579건</strong> | 118.1억원<br>
+🎮 계정: <strong>10,170건</strong> | 6.4억원<br>
+🎮 기타: <strong>5,263건</strong> | 84.4억원<br>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">게임 등록 Top 3</div>
+    <div class="game-reg-grid">
+      <div class="game-reg-card">
+        <div class="game-reg-name">디아블로2:레저렉션</div>
+        <div class="game-reg-count">24,597</div>
+        <div class="game-reg-amount">19.2억원</div>
+      </div>
+      <div class="game-reg-card">
+        <div class="game-reg-name">도깨비의세계</div>
+        <div class="game-reg-count">15,328</div>
+        <div class="game-reg-amount">9.5억원</div>
+      </div>
+      <div class="game-reg-card">
+        <div class="game-reg-name">메이플스토리월드</div>
+        <div class="game-reg-count">12,972</div>
+        <div class="game-reg-amount">58.0억원</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">업무 현황</div>
+    <div class="task-cols">
+      <div class="task-box">
+        <div class="task-box-title">✅ 전주 진행 업무 (W47)</div>
+<div class="task-item">1. 콘텐츠 및 CRM 운영</div>
+<div class="task-item">- 블로그(182), 티스토리(39), 커뮤니티(92) 포스팅 완료</div>
+<div class="task-item">- 페이스북(5), X(10) 게시글 및 유튜브(12)·인스타그램(12) 영상 업로드 완료</div>
+<div class="task-item">- 바이럴 서포터즈 2기 게시글 3건·댓글 38건 활동</div>
+<div class="task-item">- 템빨:오버기어드 이벤트 RCS 소식 등록(11.7), 전체 회원 DM 발송(11.27)</div>
+<div class="task-item">- 휴면 로그인 리텐션 LMS 발송(11.25) 및 웹/앱 푸시 발송(11.27)</div>
+<div class="task-item">2. 광고 및 유튜버 운영</div>
+<div class="task-item">- 템빨:오버기어드 오픈 관련 내·외부 광고 소재 변경(11.26)</div>
+<div class="task-item">- 깨비지지 디스코드 매크로·사이트 배너 광고 오픈(11.24), 파그마지지 배너 및 유튜버 홍가네 광고 오픈(11.27)</div>
+<div class="task-item">- 구글 템빨 관련 키워드 추가 및 PC탭 광고 연장(11.27)</div>
+<div class="task-item">- PC방 광고 집행 비용 비교 보고서 작성(11.25)</div>
+<div class="task-item">3. 제휴 및 마케팅 전략</div>
+<div class="task-item">- NMP PC방(포레런처)·고클린 연간 광고 기안서 및 계약서 작성(11.24)</div>
+<div class="task-item">- 계정 거래 이용자 자사 유입 방안 작성(11.25)</div>
+<div class="task-item">- 디팟(DPOT) 마일리지 쿠폰 공급 계약서 검토 요청(11.26)</div>
+<div class="task-item">- 케이엔터 ‘더 템플루언서’ 리뉴얼 이벤트 오픈(11.26)</div>
+<div class="task-item">4. SEO 및 데이터 운영</div>
+<div class="task-item">- 템빨:오버기어드 상품리스트 페이지 SEO 태그 수정 및 FAQ 적용 완료(11.23)</div>
+<div class="task-item">- 템빨:오버기어드 상품 페이지 검색 색인 요청(11.24)</div>
+      </div>
+      <div class="task-box">
+        <div class="task-box-title">📋 금주 예정 업무 (W48)</div>
+<div class="task-group"><div class="task-group-title">1. CRM 및 메시지 운영</div></div>
+<div class="task-sub">- 전체 회원 대상 수수료 즉시 할인 콘텐츠 DM 발송 예정</div>
+<div class="task-group"><div class="task-group-title">2. 광고 및 제휴 운영</div></div>
+<div class="task-sub">- 외부 광고 연장 검토 및 기안서 작성 예정</div>
+<div class="task-sub">- PC방 월드클래스 제안서 검토 예정</div>
+<div class="task-sub">- 케이(K)엔터 계약 방송 배너 노출 확인 및 방송 모니터링 예정</div>
+<div class="task-sub">- 디팟(DPOT) 마일리지 쿠폰 공급 계약서 법무 검토 및 계약 체결 추진 예정</div>
+<div class="task-group"><div class="task-group-title">3. 시장 조사 및 광고 기획</div></div>
+<div class="task-sub">- 리니지M 계정 거래 커뮤니티·유튜버 리스트 작성 예정</div>
+<div class="task-group"><div class="task-group-title">4. 서비스 및 기능 개선</div></div>
+<div class="task-sub">- 아이템매니아 디스코드 매물 노출 봇 UTM 적용 및 설정 가이드 작성 예정</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="footer">2026년 48주차 아이템매니아 마케팅 코어 인덱스 &nbsp;|&nbsp; 기간: 2026.11.23 ~ 2026.11.29 &nbsp;|&nbsp; 생성일: 2026.12.01 &nbsp;|&nbsp; 2026-48w-1 기준 · Summary 3영역 &nbsp;|&nbsp; CONFIDENTIAL</div>
+<script>
+Chart.defaults.font.family="'Pretendard',-apple-system,sans-serif";
+Chart.defaults.font.size=11;
+Chart.defaults.color='#6C757D';
+const weeks=["26년37주", "26년38주", "26년39주", "26년40주", "26년41주", "26년42주", "26년43주", "26년44주", "26년45주", "26년46주", "26년47주", "26년48주"];
+new Chart(document.getElementById('trendChart'), {
+  type:'line',
+  data:{labels:weeks,datasets:[
+    {label:'게임머니(억)',data:[98.9, 100.1, 103.6, 102.7, 97.8, 92.4, 93.1, 99.6, 83.6, 87.2, 90.3, 81.9],borderColor:'#0056B3',backgroundColor:'rgba(0,86,179,.06)',pointBackgroundColor:'#0056B3',borderWidth:2.5,pointRadius:3,tension:.4,fill:true},
+    {label:'아이템(억)',data:[16.0, 19.7, 23.6, 23.0, 23.3, 17.5, 21.6, 17.0, 16.9, 20.1, 25.6, 19.1],borderColor:'#E74C3C',backgroundColor:'rgba(231,76,60,.05)',pointBackgroundColor:'#E74C3C',borderWidth:2.5,pointRadius:3,tension:.4,fill:true},
+    {label:'계정(억)',data:[5.62, 5.12, 5.31, 5.55, 5.48, 5.83, 5.07, 5.87, 5.76, 5.7, 5.71, 4.8],borderColor:'#27AE60',backgroundColor:'rgba(39,174,96,.05)',pointBackgroundColor:'#27AE60',borderWidth:2,pointRadius:3,tension:.4,fill:true},
+    {label:'기타(억)',data:[12.8, 11.3, 11.9, 10.1, 7.0, 10.3, 9.9, 17.2, 13.2, 8.4, 7.1, 8.4],borderColor:'#9B59B6',backgroundColor:'rgba(155,89,182,.05)',pointBackgroundColor:'#9B59B6',borderWidth:2,pointRadius:3,tension:.4,fill:true}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'top',labels:{padding:16,usePointStyle:true}}},scales:{x:{grid:{color:'rgba(0,0,0,.04)'},ticks:{maxRotation:30}},y:{grid:{color:'rgba(0,0,0,.04)'},ticks:{callback:function(v){return v+'억';}}}}}
+});
+new Chart(document.getElementById('gscChart'), {
+  type:'bar',
+  data:{labels:["26년44주", "26년45주", "26년46주", "26년47주", "26년48주"],datasets:[
+    {label:'클릭수',data:[156357, 149734, 154761, 157448, 114636],backgroundColor:'rgba(0,86,179,.75)',borderRadius:4},
+    {label:'노출수',data:[423979, 421194, 450025, 450275, 321812],backgroundColor:'rgba(0,86,179,.2)',borderRadius:4}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{usePointStyle:true}}},scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(0,0,0,.04)'}}}}
+});
+new Chart(document.getElementById('ctrChart'), {
+  type:'line',
+  data:{labels:weeks,datasets:[{label:'GSC CTR(%)',data:[32.78, 34.21, 35.0, 36.09, 35.68, 38.5, 37.24, 36.88, 35.55, 34.39, 34.97, 35.62],borderColor:'#E74C3C',backgroundColor:'rgba(231,76,60,.08)',borderWidth:2.5,pointBackgroundColor:'#E74C3C',pointRadius:4,tension:.4,fill:true}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(0,0,0,.04)'},ticks:{maxRotation:30}},y:{grid:{color:'rgba(0,0,0,.04)'},ticks:{callback:function(v){return v+'%';}}}}}
+});
+new Chart(document.getElementById('ageChart'), {
+  type:'doughnut',
+  data:{labels:["18-24", "25-34", "35-44", "45-54", "55-64", "65+"],datasets:[{data:[6.84, 86.78, 3.15, 2.03, 0.97, 0.23],backgroundColor:['#0056B3','#2980B9','#27AE60','#F39C12','#E74C3C','#9B59B6'],borderWidth:2,borderColor:'#fff'}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{padding:10,usePointStyle:true,font:{size:10}}},tooltip:{callbacks:{label:function(ctx){return ctx.label+': '+ctx.parsed+'%';}}}}}
+});
+new Chart(document.getElementById('convChart'), {
+  type:'bar',
+  data:{labels:["메이플스토리", "로스트아크", "도깨비의세계"],datasets:[
+    {label:'조회',data:[34259, 16746, 49826],backgroundColor:'rgba(0,86,179,.18)',borderRadius:4},
+    {label:'결제',data:[5941, 2739, 7923],backgroundColor:'rgba(0,86,179,.55)',borderRadius:4},
+    {label:'구매',data:[6506, 3043, 7660],backgroundColor:'#0056B3',borderRadius:4}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{usePointStyle:true}}},scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(0,0,0,.04)'}}}}
+});
+new Chart(document.getElementById('regTypeChart'), {
+  type:'doughnut',
+  data:{labels:["게임머니+큐나", "아이템", "계정", "기타"],datasets:[{data:[74871, 39579, 10170, 5263],backgroundColor:['#0056B3','#E74C3C','#27AE60','#9B59B6'],borderWidth:2,borderColor:'#fff'}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{padding:10,usePointStyle:true,font:{size:10}}},tooltip:{callbacks:{label:function(ctx){return ctx.label+': '+ctx.parsed.toLocaleString()+'건 ('+((ctx.parsed/129883*100).toFixed(1))+'%)';}}}}}
+});
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
